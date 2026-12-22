@@ -1,0 +1,6 @@
+target/
+out/
+downloads/
+quarantine/
+__pycache__/
+*.pyc

@@ -1,0 +1,26 @@
+[package]
+name = "korsis-pool"
+version = "0.2.8"
+edition = "2021"
+license = "Apache-2.0"
+description = "Kobold Pool engine for Korsis (KRSS): stratum, vardiff, PPLNS+solo, 0% fee. TEST ONLY."
+
+[[bin]]
+name = "korsis-pool"
+path = "src/main.rs"
+
+[dependencies]
+korsis-pow = { workspace = true }
+korsis-protocol = { workspace = true }
+korsis-cryptography = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+argon2 = { workspace = true }
+sha3 = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+ureq = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

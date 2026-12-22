@@ -1,0 +1,22 @@
+# 16 Dec 2026: korsis-pool binary build with a Cargo.lock (pool-build/Cargo.lock = the crate versions the live 0.2.4
+# image was built with, read from build-pool-0.2.4.log; Dockerfile.pool has no lock, so a later build can pick newer
+# crates). Same builder image digest and paths as Dockerfile.pool; runs the unit tests; writes only the binaries.
+# Build context = coins/korsis:
+#   docker build -f pool-build/Dockerfile.pool-locked --output type=local,dest=pool-build/out-<name> .
+# The runtime image is then the live one with only the binary replaced.
+FROM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS builder
+WORKDIR /build
+COPY quarantine/src-4182b3e /build/quarantine/src-4182b3e
+COPY pool-build/Cargo.toml /build/pool-build/Cargo.toml
+COPY pool-build/Cargo.lock /build/pool-build/Cargo.lock
+COPY pool-build/korsis-pool /build/pool-build/korsis-pool
+COPY pool-build/korsis-miner /build/pool-build/korsis-miner
+WORKDIR /build/pool-build
+RUN cargo build --release --workspace --locked
+RUN sha256sum target/release/korsis-pool target/release/korsis-miner > /SHA256SUMS-bin.txt && cat /SHA256SUMS-bin.txt
+RUN cargo test --release -p korsis-pool --locked 2>&1 | tee /test-korsis-pool.txt && grep -q "test result: ok" /test-korsis-pool.txt
+
+FROM scratch
+COPY --from=builder /build/pool-build/target/release/korsis-pool /korsis-pool
+COPY --from=builder /SHA256SUMS-bin.txt /SHA256SUMS-bin.txt
+COPY --from=builder /test-korsis-pool.txt /test-korsis-pool.txt
